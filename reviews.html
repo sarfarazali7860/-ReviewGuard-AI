@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Review details – {% endblock %}
+{% block content %}
+{% if not analysis_id %}
+<div class="card empty"><h2>No analysis yet</h2><p>Upload a CSV on the Home page to see review details.</p><a class="btn btn-primary" href="{{ url_for('home') }}">Go to Home</a></div>
+{% else %}
+<div id="rev" data-id="{{ analysis_id }}">
+  <div class="page-head">
+    <div><h1>Review details</h1><p class="muted" id="count-line">Loading…</p></div>
+    <div class="actions"><a class="btn btn-ghost" href="{{ url_for('analysis_report', analysis_id=analysis_id) }}" download>Download CSV report</a><a class="btn btn-ghost" href="{{ url_for('dashboard', analysis_id=analysis_id) }}">Back to dashboard</a></div>
+  </div>
+  <div class="toolbar">
+    <div><label for="f-q">Search review text</label><input class="field" id="f-q" type="search" maxlength="100" placeholder="Search…" autocomplete="off"></div>
+    <div><label for="f-filter">Prediction</label><select class="field" id="f-filter"><option value="all">All</option><option value="fake">Potentially Fake</option><option value="genuine">Likely Genuine</option><option value="skipped">Not analysable</option></select></div>
+    <div><label for="f-sent">Sentiment</label><select class="field" id="f-sent"><option value="">All</option><option value="positive">Positive</option><option value="negative">Negative</option><option value="neutral">Neutral</option></select></div>
+    <div><label for="f-per">Per page</label><select class="field" id="f-per"><option>10</option><option selected>20</option><option>50</option><option>100</option></select></div>
+  </div>
+  <div id="err"></div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>#</th><th>Review</th><th>Rating</th><th>Prediction</th><th>Confidence</th><th>Sentiment</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div id="empty" class="empty" hidden><h2>No reviews match</h2><p>Try a different search or filter.</p></div>
+  <div class="pager"><span class="muted small" id="pager-info"></span><div class="pages" id="pages"></div></div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if analysis_id %}<script src="{{ url_for('static', filename='js/reviews.js') }}" defer></script>{% endif %}{% endblock %}

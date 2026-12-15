@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Compare – {% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Compare two analyses</h1><p class="muted">Put two of your recent analyses side by side. Only analyses from this browser (kept for 1 hour) can be compared.</p></div></div>
+<div id="cmp-empty" class="card empty" hidden><h2>Not enough analyses yet</h2><p>You need at least two analyses. Analyse a CSV or pasted reviews twice, then come back.</p><a class="btn btn-primary" href="{{ url_for('home') }}">Go to Home</a></div>
+<div id="cmp" hidden>
+  <div class="cmp-pick">
+    <div><label for="pick-a">First analysis</label><select class="field" id="pick-a"></select></div>
+    <div><label for="pick-b">Second analysis</label><select class="field" id="pick-b"></select></div>
+  </div>
+  <div id="cmp-err"></div>
+  <div class="grid two">
+    <div class="card"><div class="table-wrap" style="border:0;box-shadow:none"><table class="cmp"><thead><tr><th>Measure</th><th id="th-a">A</th><th id="th-b">B</th></tr></thead><tbody id="cmp-rows"></tbody></table></div></div>
+    <div class="card chart-card"><h3>Fake vs genuine (%)</h3><div class="chart-box"><canvas id="ch-cmp" role="img" aria-label="Bar chart comparing fake and genuine percentages of two analyses"></canvas></div><p class="legend-note">Different files can contain very different reviews, so a difference is not proof of anything by itself.</p></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/compare.js') }}" defer></script>
+{% endblock %}

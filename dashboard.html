@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – {% endblock %}
+{% block content %}
+{% if not analysis_id %}
+<div class="card empty"><h2>No analysis yet</h2><p>Upload a CSV on the Home page to see your dashboard.</p><a class="btn btn-primary" href="{{ url_for('home') }}">Go to Home</a></div>
+{% else %}
+<div id="dash" data-id="{{ analysis_id }}">
+  <div class="page-head">
+    <div><h1>Analysis Dashboard</h1><p class="muted" id="source-line">Loading…</p></div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="{{ url_for('analysis_report', analysis_id=analysis_id) }}" download>Download CSV report</a>
+      <a class="btn btn-ghost" href="{{ url_for('analysis_report_pdf', analysis_id=analysis_id) }}" download>Download PDF summary</a>
+      <a class="btn btn-ghost" href="{{ url_for('reviews', analysis_id=analysis_id) }}">View review details</a>
+      <a class="btn btn-primary" href="{{ url_for('home') }}">New analysis</a>
+    </div>
+  </div>
+  <div id="notes"></div>
+  <div id="loading" class="grid kpis"><div class="skeleton" style="height:130px"></div><div class="skeleton" style="height:130px"></div><div class="skeleton" style="height:130px"></div><div class="skeleton" style="height:130px"></div></div>
+  <div id="content" hidden>
+    <div class="grid kpis">
+      <div class="card kpi reveal"><div class="kpi-label">Reviews extracted</div><div class="kpi-value" id="k-total">0</div><p class="kpi-sub" id="k-file"></p></div>
+      <div class="card kpi fake reveal"><div class="kpi-label">Potentially fake</div><div class="kpi-value"><span id="k-fake">0</span><small id="k-fake-pct"></small></div><div class="meter"><span id="m-fake"></span></div></div>
+      <div class="card kpi genuine reveal"><div class="kpi-label">Likely genuine</div><div class="kpi-value"><span id="k-gen">0</span><small id="k-gen-pct"></small></div><div class="meter"><span id="m-gen"></span></div></div>
+      <div class="card kpi neutral reveal"><div class="kpi-label">Average rating</div><div class="kpi-value" id="k-rating">—</div><p class="kpi-sub" id="k-rating-sub"></p></div>
+    </div>
+    <div class="grid kpis">
+      <div class="card kpi reveal"><div class="kpi-label">Total rows in file</div><div class="kpi-value" id="k-rows">0</div></div>
+      <div class="card kpi reveal"><div class="kpi-label">Total columns</div><div class="kpi-value" id="k-cols">0</div></div>
+      <div class="card kpi reveal"><div class="kpi-label">Product category</div><div class="kpi-value" style="font-size:1.4rem" id="k-cat">—</div></div>
+      <div class="card kpi reveal"><div class="kpi-label">Sentiment</div><p class="kpi-sub" id="k-sent" style="margin-top:8px"></p></div>
+    </div>
+    <div class="grid two">
+      <div class="card chart-card reveal"><h3>Fake vs genuine</h3><div class="chart-box"><canvas id="ch-fake" role="img" aria-label="Doughnut chart of fake versus genuine reviews"></canvas></div></div>
+      <div class="card chart-card reveal"><h3>Rating distribution</h3><div class="chart-box"><canvas id="ch-rating" role="img" aria-label="Bar chart of rating distribution"></canvas></div><p class="legend-note" id="rating-note"></p></div>
+    </div>
+    <div class="grid two">
+      <div class="card chart-card reveal"><h3>Sentiment</h3><div class="chart-box"><canvas id="ch-sent" role="img" aria-label="Chart of positive, negative and neutral reviews"></canvas></div><p class="legend-note" id="sent-note"></p></div>
+      <div class="card chart-card reveal"><h3>Category</h3><div class="chart-box"><canvas id="ch-cat" role="img" aria-label="Chart of reviews per category"></canvas></div><p class="legend-note" id="cat-note"></p></div>
+    </div>
+    <div class="grid two">
+      <div class="card chart-card reveal"><h3>Review length (words)</h3><div class="chart-box"><canvas id="ch-len" role="img" aria-label="Stacked bar chart of review length by predicted class"></canvas></div><p class="legend-note">Number of reviews in each length range, split by the model's prediction.</p></div>
+      <div class="card chart-card reveal"><h3>Most common words</h3>
+        <div class="tabs" role="tablist" aria-label="Class" style="margin-bottom:8px">
+          <button class="tab" id="wt-fake" role="tab" aria-selected="true" type="button">Potentially Fake</button>
+          <button class="tab" id="wt-gen" role="tab" aria-selected="false" type="button">Likely Genuine</button>
+        </div>
+        <p class="muted small" id="words-empty" hidden>No reviews were placed in this group, so there are no words to show.</p>
+        <div class="chart-box"><canvas id="ch-words" role="img" aria-label="Bar chart of the most common words"></canvas></div>
+        <p class="legend-note">Counts how many reviews contain each word. Common words appear in both groups, so this is not an explanation of the model's decisions.</p></div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if analysis_id %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% endif %}{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Home – {% endblock %}
+{% block content %}
+<section class="hero reveal">
+  <span class="eyebrow">Intelligent Fake Review Detection System</span>
+  <h1>Review<span>Guard</span> AI</h1>
+  <p class="lead">Upload customer reviews and a trained Machine Learning model marks each one as <strong>Likely Genuine</strong> or <strong>Potentially Fake</strong>, with a clear dashboard of what it found.</p>
+
+  <div class="analyze">
+    <div class="tabs" role="tablist" aria-label="Input method">
+      <button class="tab" role="tab" id="tab-csv" aria-selected="true" aria-controls="form-csv" type="button">Upload CSV</button>
+      <button class="tab" role="tab" id="tab-paste" aria-selected="false" aria-controls="form-paste" type="button">Paste reviews</button>
+      <button class="tab" role="tab" id="tab-one" aria-selected="false" aria-controls="form-one" type="button">Check one review</button>
+    </div>
+
+    <form id="form-csv" class="panel" novalidate>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="csv-file" accept=".csv,text/csv">
+        <strong>Choose a CSV file or drop it here</strong>
+        <span class="muted small">Needs a review text column (e.g. <code>text_</code>, <code>review</code>). Optional: rating, category. Max 5 MB, 5000 rows.</span>
+        <span class="file-chip" id="file-chip" hidden></span>
+      </label>
+      <div class="row-end">
+        <span class="muted small">The file is analysed in memory and never saved.</span>
+        <button class="btn btn-primary" id="btn-csv" type="submit">Analyze Reviews</button>
+      </div>
+    </form>
+
+    <form id="form-paste" class="panel" hidden novalidate>
+      <label class="sr-only" for="paste-text">Reviews, one per line</label>
+      <textarea class="field" id="paste-text" rows="8" maxlength="500000" placeholder="Paste reviews here, one review per line.&#10;Example:&#10;I read this over a weekend and loved the characters.&#10;This product is great. I love this product." spellcheck="false"></textarea>
+      <div class="row-end">
+        <span class="muted small" id="paste-count">0 reviews</span>
+        <span class="actions">
+          <button class="btn btn-ghost" id="btn-sample" type="button">Try sample reviews</button>
+          <button class="btn btn-primary" id="btn-paste" type="submit">Analyze Reviews</button>
+        </span>
+      </div>
+      <p class="muted small" id="sample-note" hidden style="margin:10px 0 0">These sample reviews were written for testing. They are not real customer reviews.</p>
+    </form>
+
+    <form id="form-one" class="panel" hidden novalidate>
+      <label class="sr-only" for="one-text">One review</label>
+      <textarea class="field" id="one-text" rows="4" maxlength="5000" placeholder="Type or paste a single review and see the model's answer at once." spellcheck="false"></textarea>
+      <div class="row-end">
+        <span class="muted small">Nothing is saved. For many reviews use "Paste reviews".</span>
+        <button class="btn btn-primary" id="btn-one" type="submit">Check review</button>
+      </div>
+      <div id="one-result" class="one-result" hidden aria-live="polite"></div>
+    </form>
+
+    <div id="msg" role="status" aria-live="polite" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>How it works</h2>
+  <div class="grid three steps">
+    <div class="card step reveal"><h3>Add reviews</h3><p class="muted">Upload a CSV file, paste reviews (one per line) copied from any product page, or check a single review.</p></div>
+    <div class="card step reveal"><h3>Model classifies</h3><p class="muted">Each review is cleaned the same way as in training and scored by the trained model.</p></div>
+    <div class="card step reveal"><h3>Explore results</h3><p class="muted">See totals, percentages, charts, and filter or search every review.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>About the model</h2>
+  <div class="card">
+    {% if model %}
+    <dl class="kv">
+      <dt>Algorithm</dt><dd>{{ model.model_name }}</dd>
+      <dt>Trained on</dt><dd>{{ model.trained_on }}</dd>
+      {% if model.test_accuracy is not none %}<dt>Test accuracy</dt><dd>{{ '%.1f'|format(model.test_accuracy * 100) }}% (held-out test set from training)</dd>{% endif %}
+      {% if model.test_f1 is not none %}<dt>Test F1</dt><dd>{{ '%.1f'|format(model.test_f1 * 100) }}%</dd>{% endif %}
+    </dl>
+    <p class="muted small" style="margin-top:12px">{{ model.note }}</p>
+    {% else %}
+    <div class="alert error">The model file could not be loaded, so analysis is unavailable. Check <code>models/fake_review_model.pkl</code> and restart the server.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>{% endblock %}

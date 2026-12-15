@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}About – {% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>About ReviewGuard AI</h1><p class="muted">What it does, how it works and what it cannot do.</p></div></div>
+<div class="grid two">
+  <div class="card reveal"><h2>What it does</h2>
+    <p>ReviewGuard AI reads product reviews and uses a trained Machine Learning model to label each as <strong>Likely Genuine</strong> or <strong>Potentially Fake</strong>. It then summarises the results with counts, percentages, ratings, sentiment and charts.</p></div>
+  <div class="card reveal"><h2>Pipeline</h2>
+    <div class="pipeline">
+      <div class="pipe-step"><b>1 Input</b>CSV or pasted reviews</div>
+      <div class="pipe-step"><b>2 Clean</b>Same as training</div>
+      <div class="pipe-step"><b>3 TF-IDF</b>Word features</div>
+      <div class="pipe-step"><b>4 Classify</b>Trained model</div>
+    </div>
+    <p class="muted small">Sentiment (positive / negative / neutral) comes from the review wording using VADER and is separate from the fake-review model.</p></div>
+</div>
+<div class="grid two">
+  <div class="card reveal"><h2>Model</h2>
+    {% if model %}<dl class="kv"><dt>Algorithm</dt><dd>{{ model.model_name }}</dd><dt>Trained on</dt><dd>{{ model.trained_on }}</dd>
+    {% if model.test_accuracy is not none %}<dt>Test accuracy</dt><dd>{{ '%.1f'|format(model.test_accuracy * 100) }}%</dd>{% endif %}</dl>
+    <p class="muted small" style="margin-top:12px">{{ model.note }}</p>
+    {% else %}<p class="muted">Model not loaded.</p>{% endif %}</div>
+  <div class="card reveal"><h2>Limitations</h2>
+    <ul>
+      <li>Predictions are statistical estimates, not verified facts.</li>
+      <li>The training data labels reviews as computer-generated or original, so "Potentially Fake" mostly means "reads like computer-generated text".</li>
+      <li>Accuracy is lower on product types the model has not seen.</li>
+      <li>Reviews with no usable words are shown as "Not analysable".</li>
+    </ul></div>
+</div>
+<div class="card reveal"><h2>Privacy and responsible use</h2>
+  <p>Uploaded files are processed in memory and not stored on disk. Results are kept temporarily (up to one hour) and then discarded. The tool only uses permitted sources and never bypasses logins, CAPTCHAs or paywalls. Do not use a single prediction to accuse a person or business.</p></div>
+{% endblock %}
